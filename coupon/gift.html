@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>만원 모바일쿠폰 등록</title>
+<meta name="description" content="쿠폰 QR로 부서·이름·휴대폰 번호를 입력하고 원하는 모바일쿠폰을 선택해 주세요. 등록 마감 12월 13일(일)">
+<meta name="theme-color" content="#1D4E9E">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root{--blue:#1D4E9E;--blue-dark:#163C7A;--tint:#EAF1FB;--ink:#16161A;--ink2:#4A4A52;--ink3:#6B6B73;--line:#E2E2E8;--bg:#F5F5F7;--red:#C0002F}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+  header{background:var(--blue)}
+  .bar{max-width:480px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .bar img{height:28px;width:auto;display:block}
+  .pill{font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px}
+  main{max-width:480px;margin:0 auto;padding:18px 16px 32px}
+  .card{background:#fff;border-radius:18px;padding:22px 20px;box-shadow:0 6px 24px rgba(0,0,0,.05)}
+  h1{margin:0;font-size:19px;line-height:1.4;font-weight:800}
+  .sub{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+  .fields{display:grid;gap:16px;margin-top:20px}
+  .lbl{display:block;font-size:15px;font-weight:700;margin-bottom:6px}
+  .lbl em{font-style:normal;color:var(--blue);font-size:13px;margin-left:4px}
+  input[type=text],input[type=tel]{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none}
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,158,.12)}
+  .err{display:none;margin-top:5px;font-size:13px;color:var(--red)}
+  .invalid input[type=text],.invalid input[type=tel]{border-color:var(--red)}
+  .invalid .err{display:block}
+  .brands{display:grid;gap:8px}
+  .brand{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-size:16px;font-weight:700;background:#fff}
+  .brand input{width:22px;height:22px;margin:0;accent-color:var(--blue);flex:none}
+  .brand small{margin-left:auto;font-size:13px;font-weight:500;color:var(--ink3)}
+  .brand:has(input:checked){border-color:var(--blue);background:var(--tint)}
+  .invalid .brand{border-color:#F0B8C4}
+  button.submit{margin-top:24px;width:100%;height:56px;border:0;border-radius:16px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  button.submit:disabled{opacity:.6;cursor:default}
+  .msg{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:#FDECEF;color:#8A0022;font-size:14px}
+  .msg.on{display:block}
+  .note{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink3)}
+  .center{text-align:center;padding:18px 0 8px}
+  .ok{width:64px;height:64px;border-radius:50%;background:#E9F6EF;color:#0F7B4E;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .badge{display:inline-block;margin-top:12px;padding:10px 16px;border-radius:12px;background:var(--tint);color:var(--blue);font-size:17px;font-weight:800}
+  .center p{margin:10px 0 0;color:var(--ink2);font-size:15px;line-height:1.55}
+  footer{margin-top:24px;text-align:center;font-size:12px;letter-spacing:.12em;color:#8A8A93}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="assets/logo-white.png" alt="interbiz"><span class="pill">마감 12.13(일)</span></div></header>
+<main>
+  <section class="card">
+    <div class="center" id="loading"><p>쿠폰을 확인하고 있어요…</p></div>
+
+    <form id="form" novalidate hidden>
+      <h1 id="title">[만원 모바일쿠폰 등록]</h1>
+      <p class="sub">12월 13일(일)까지 등록해 주세요.</p>
+      <div class="fields">
+        <label id="fDept"><span class="lbl">부서</span><input type="text" id="dept" maxlength="50" placeholder="부서를 입력해 주세요" autocomplete="organization-title"><div class="err">부서를 입력해 주세요.</div></label>
+        <label id="fName"><span class="lbl">이름</span><input type="text" id="name" maxlength="30" placeholder="이름을 입력해 주세요" autocomplete="name"><div class="err">이름을 입력해 주세요.</div></label>
+        <label id="fPhone"><span class="lbl">휴대폰 번호<em>모바일쿠폰 받을 번호</em></span><input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"><div class="err">휴대폰 번호를 정확히 입력해 주세요.</div></label>
+        <div id="fBrand" role="radiogroup" aria-labelledby="brandLbl">
+          <span class="lbl" id="brandLbl">받고 싶은 쿠폰<em>필수 · 1개 선택</em></span>
+          <div class="brands">
+            <label class="brand"><input type="radio" name="brand" value="스타벅스">스타벅스<small>1만원권</small></label>
+            <label class="brand"><input type="radio" name="brand" value="배달의민족">배달의민족<small>1만원권</small></label>
+            <label class="brand"><input type="radio" name="brand" value="올리브영">올리브영<small>1만원권</small></label>
+          </div>
+          <div class="err">받고 싶은 쿠폰을 하나 선택해 주세요.</div>
+        </div>
+      </div>
+      <button type="submit" class="submit" id="btn">입력 완료</button>
+      <div class="msg" id="msg"></div>
+      <p class="note">입력하신 부서·이름·휴대폰 번호는 모바일쿠폰 발송에만 사용됩니다. 쿠폰 한 장당 한 번만 등록할 수 있어요.</p>
+    </form>
+
+    <div class="center" id="done" hidden>
+      <div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1>등록이 완료되었습니다</h1>
+      <div class="badge" id="doneBadge"></div>
+      <p>입력하신 휴대폰 번호로 모바일쿠폰을 보내 드립니다.<br>창을 닫으셔도 됩니다.</p>
+    </div>
+
+    <div class="center" id="blocked" hidden>
+      <h1 id="blockedTitle"></h1>
+      <p id="blockedText"></p>
+    </div>
+  </section>
+  <footer>INTERBIZ SYSTEM</footer>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DEADLINE = new Date("2026-12-13T23:59:59+09:00");
+  var CODE = (new URLSearchParams(location.search).get("c") || "").trim();
+  var cfg = window.COUPON_CONFIG || {};
+  var sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  var NO = null;
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+
+  function block(title, text) {
+    $("loading").hidden = true; $("form").hidden = true;
+    $("blockedTitle").textContent = title; $("blockedText").textContent = text; $("blocked").hidden = false;
+  }
+  function used() { block("이미 등록된 쿠폰입니다", "쿠폰 한 장당 한 번만 등록할 수 있어요." + (NO ? " (No." + pad(NO) + ")" : "")); }
+
+  function fmtPhone(v) {
+    var d = v.replace(/\D/g, "").slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.slice(0, 3) + "-" + d.slice(3);
+    return d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(d.length - 4);
+  }
+
+  async function start() {
+    if (!CODE) { block("QR을 확인할 수 없어요", "받으신 쿠폰의 QR 코드를 다시 스캔해 주세요."); return; }
+    if (new Date() > DEADLINE) { block("등록이 마감되었습니다", "등록 기간은 2026년 12월 13일(일)까지였습니다."); return; }
+    if (!sb) { block("등록 준비 중입니다", "잠시 후 다시 QR을 스캔해 주세요."); return; }
+    var res = await sb.rpc("gift_lookup", { p_code: CODE });
+    if (res.error) { block("잠시 후 다시 시도해 주세요", "쿠폰을 확인하지 못했어요."); return; }
+    if (!res.data || !res.data.ok) { block("QR을 확인할 수 없어요", "받으신 쿠폰의 QR 코드를 다시 스캔해 주세요."); return; }
+    NO = res.data.no;
+    if (res.data.registered) { used(); return; }
+    $("title").textContent = "[만원 모바일쿠폰 No." + pad(NO) + " 등록]";
+    $("loading").hidden = true; $("form").hidden = false;
+  }
+
+  $("phone").addEventListener("input", function (e) { e.target.value = fmtPhone(e.target.value); $("fPhone").classList.remove("invalid"); });
+  $("dept").addEventListener("input", function () { $("fDept").classList.remove("invalid"); });
+  $("name").addEventListener("input", function () { $("fName").classList.remove("invalid"); });
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=brand]"), function (r) {
+    r.addEventListener("change", function () { $("fBrand").classList.remove("invalid"); });
+  });
+  function msg(t) { $("msg").textContent = t || ""; $("msg").classList.toggle("on", !!t); }
+
+  $("form").addEventListener("submit", async function (e) {
+    e.preventDefault(); msg("");
+    var d = $("dept").value.trim(), n = $("name").value.trim(), ph = $("phone").value.replace(/\D/g, "");
+    var picked = document.querySelector("input[name=brand]:checked");
+    var ok = true;
+    if (!d) { $("fDept").classList.add("invalid"); ok = false; }
+    if (!n) { $("fName").classList.add("invalid"); ok = false; }
+    if (!/^01[016789]\d{7,8}$/.test(ph)) { $("fPhone").classList.add("invalid"); ok = false; }
+    if (!picked) { $("fBrand").classList.add("invalid"); ok = false; }
+    if (!ok) return;
+    var btn = $("btn"); btn.disabled = true; btn.textContent = "등록 중…";
+    try {
+      var res = await sb.rpc("gift_register", { p_code: CODE, p_department: d, p_name: n, p_phone: ph, p_brand: picked.value });
+      if (res.error) throw res.error;
+      if (res.data.already) { used(); return; }
+      $("form").hidden = true;
+      $("doneBadge").textContent = "No." + pad(res.data.no) + " · " + res.data.brand + " 선택";
+      $("done").hidden = false;
+    } catch (err) {
+      var m = String((err && (err.message || err.details)) || "");
+      if (m.indexOf("DEADLINE_PASSED") >= 0) block("등록이 마감되었습니다", "등록 기간은 2026년 12월 13일(일)까지였습니다.");
+      else if (m.indexOf("INVALID_PHONE") >= 0) { $("fPhone").classList.add("invalid"); }
+      else if (m.indexOf("INVALID_CODE") >= 0) block("QR을 확인할 수 없어요", "받으신 쿠폰의 QR 코드를 다시 스캔해 주세요.");
+      else msg("등록 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      btn.disabled = false; btn.textContent = "입력 완료";
+    }
+  });
+  start();
+})();
+</script>
+</body>
+</html>
