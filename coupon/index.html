@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LG 전자레인지 쿠폰 등록</title>
+<meta name="description" content="쿠폰 QR로 부서·이름·주소를 등록해 주세요. 등록 마감 12월 13일(일)">
+<meta name="theme-color" content="#A50034">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root{--red:#A50034;--red-dark:#7E0028;--tint:#FBEFF3;--ink:#16161A;--ink2:#4A4A52;--ink3:#6B6B73;--line:#E2E2E8;--bg:#F5F5F7}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+  header{background:var(--red)}
+  .bar{max-width:480px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .bar img{height:28px;width:auto;display:block}
+  .pill{font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px}
+  main{max-width:480px;margin:0 auto;padding:18px 16px 32px}
+  .card{background:#fff;border-radius:18px;padding:22px 20px;box-shadow:0 6px 24px rgba(0,0,0,.05)}
+  h1{margin:0;font-size:19px;line-height:1.4;font-weight:800}
+  .sub{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+  .fields{display:grid;gap:16px;margin-top:20px}
+  label span{display:block;font-size:15px;font-weight:700;margin-bottom:6px}
+  input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none}
+  input{height:52px}
+  textarea{min-height:88px;padding:12px 14px;line-height:1.5;resize:vertical}
+  input:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(165,0,52,.1)}
+  .err{display:none;margin-top:5px;font-size:13px;color:var(--red)}
+  .invalid input,.invalid textarea{border-color:var(--red)}
+  .invalid .err{display:block}
+  button.submit{margin-top:24px;width:100%;height:56px;border:0;border-radius:16px;background:var(--red);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  button.submit:disabled{opacity:.6;cursor:default}
+  .msg{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--red-dark);font-size:14px}
+  .msg.on{display:block}
+  .note{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink3)}
+  .center{text-align:center;padding:18px 0 8px}
+  .ok{width:64px;height:64px;border-radius:50%;background:#E9F6EF;color:#0F7B4E;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .badge{display:inline-block;margin-top:12px;padding:10px 16px;border-radius:12px;background:var(--tint);color:var(--red);font-size:17px;font-weight:800}
+  .center p{margin:10px 0 0;color:var(--ink2);font-size:15px}
+  footer{margin-top:24px;text-align:center;font-size:12px;letter-spacing:.12em;color:#8A8A93}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="assets/logo-white.png" alt="interbiz"><span class="pill">마감 12.13(일)</span></div></header>
+<main>
+  <section class="card">
+    <form id="form" novalidate hidden>
+      <h1 id="title">[LG 전자레인지 쿠폰 등록]</h1>
+      <p class="sub">12월 13일(일)까지 등록해 주세요.</p>
+      <div class="fields">
+        <label id="fDept"><span>부서</span><input id="dept" maxlength="50" placeholder="부서를 입력해 주세요" autocomplete="organization-title"><div class="err">부서를 입력해 주세요.</div></label>
+        <label id="fName"><span>이름</span><input id="name" maxlength="30" placeholder="이름을 입력해 주세요" autocomplete="name"><div class="err">이름을 입력해 주세요.</div></label>
+        <label id="fAddr"><span>주소</span><textarea id="addr" maxlength="200" placeholder="받으실 주소 (동·호수까지)" autocomplete="street-address"></textarea><div class="err">주소를 입력해 주세요.</div></label>
+      </div>
+      <button type="submit" class="submit" id="btn">입력 완료</button>
+      <div class="msg" id="msg"></div>
+      <p class="note">입력하신 부서·이름·주소는 경품 배송에만 사용됩니다.</p>
+    </form>
+
+    <div class="center" id="done" hidden>
+      <div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 id="doneTitle">등록이 완료되었습니다</h1>
+      <div class="badge" id="doneBadge"></div>
+      <p id="doneText">창을 닫으셔도 됩니다.</p>
+    </div>
+
+    <div class="center" id="blocked" hidden>
+      <h1 id="blockedTitle"></h1>
+      <p id="blockedText"></p>
+    </div>
+  </section>
+  <footer>INTERBIZ SYSTEM</footer>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DEADLINE = new Date("2026-12-13T23:59:59+09:00");
+  var p = new URLSearchParams(location.search).get("qr");
+  var QR = p === "1" ? 1 : p === "2" ? 2 : null;
+  var cfg = window.COUPON_CONFIG || {};
+  var sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+  function block(title, text) {
+    $("form").hidden = true; $("blockedTitle").textContent = title; $("blockedText").textContent = text; $("blocked").hidden = false;
+  }
+  if (!QR) { block("QR 번호를 확인할 수 없어요", "받으신 쿠폰의 QR 코드를 다시 스캔해 주세요."); return; }
+  if (new Date() > DEADLINE) { block("등록이 마감되었습니다", "등록 기간은 2026년 12월 13일(일)까지였습니다."); return; }
+  if (!sb) { block("등록 준비 중입니다", "잠시 후 다시 QR을 스캔해 주세요."); return; }
+
+  $("title").textContent = "[LG 전자레인지 쿠폰 QR " + QR + "번 등록]";
+  $("form").hidden = false;
+
+  [["dept", "fDept"], ["name", "fName"], ["addr", "fAddr"]].forEach(function (x) {
+    $(x[0]).addEventListener("input", function () { $(x[1]).classList.remove("invalid"); });
+  });
+
+  function msg(t) { $("msg").textContent = t || ""; $("msg").classList.toggle("on", !!t); }
+
+  $("form").addEventListener("submit", async function (e) {
+    e.preventDefault(); msg("");
+    var d = $("dept").value.trim(), n = $("name").value.trim(), a = $("addr").value.trim();
+    var ok = true;
+    if (!d) { $("fDept").classList.add("invalid"); ok = false; }
+    if (!n) { $("fName").classList.add("invalid"); ok = false; }
+    if (!a) { $("fAddr").classList.add("invalid"); ok = false; }
+    if (!ok) return;
+    var btn = $("btn"); btn.disabled = true; btn.textContent = "등록 중…";
+    try {
+      var res = await sb.rpc("coupon_register", { p_qr: QR, p_department: d, p_name: n, p_address: a });
+      if (res.error) throw res.error;
+      var r = res.data;
+      $("form").hidden = true;
+      $("doneBadge").textContent = "QR " + r.qr + "번 · " + r.seq + "번째 등록";
+      if (r.already) {
+        $("doneTitle").textContent = "이미 등록되어 있어요";
+        $("doneText").textContent = "같은 부서·이름으로 이미 등록된 내용이 있어요.";
+      }
+      $("done").hidden = false;
+    } catch (err) {
+      var m = String((err && (err.message || err.details)) || "");
+      if (m.indexOf("DEADLINE_PASSED") >= 0) block("등록이 마감되었습니다", "등록 기간은 2026년 12월 13일(일)까지였습니다.");
+      else if (m.indexOf("REQUIRED") >= 0) msg("부서, 이름, 주소를 모두 입력해 주세요.");
+      else msg("등록 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      btn.disabled = false; btn.textContent = "입력 완료";
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG 전자레인지 쿠폰 등록 현황</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root{--red:#A50034;--ink:#16161A;--ink3:#6B6B73;--line:#E7E7EC;--bg:#F5F5F7}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all}
+  header{background:var(--red)}
+  .bar{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:700;font-size:16px}
+  .brand img{height:28px}
+  .dl{border:0;border-radius:12px;background:#fff;color:var(--red);font:inherit;font-weight:800;font-size:15px;padding:10px 16px;cursor:pointer}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 32px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+  .stat{background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13px;color:var(--ink3)}
+  .stat b{font-size:18px;color:var(--ink);margin-left:6px}
+  .refresh{margin-left:auto;border:1px solid #D8D8DE;background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .wrap{background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.05);overflow-x:auto}
+  table{width:100%;min-width:760px;border-collapse:collapse;font-size:14.5px}
+  th{background:#FAFAFB;color:var(--ink3);font-size:13px;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+  td{padding:12px 14px;border-bottom:1px solid #F0F0F3;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.qr{color:var(--red);font-weight:700;white-space:nowrap}
+  td.time{color:var(--ink3);white-space:nowrap}
+  td.del{text-align:right}
+  td.del button{border:1px solid #E2E2E8;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;color:var(--ink3);cursor:pointer}
+  .empty{text-align:center;color:#8A8A93;padding:48px 14px}
+  .note{margin-top:14px;font-size:12.5px;color:#8A8A93}
+  .center{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  .center h1{font-size:20px;margin:0 0 8px}
+  .center p{margin:0;color:#4A4A52}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><img src="assets/logo-white.png" alt="interbiz">LG 전자레인지 쿠폰 · 등록 현황</div>
+  <button class="dl" id="dl" type="button" hidden>엑셀 다운로드</button>
+</div></header>
+<main>
+  <div id="view" hidden>
+    <div class="stats">
+      <div class="stat">전체<b id="cAll">0</b></div>
+      <div class="stat">QR 1번<b id="c1">0</b></div>
+      <div class="stat">QR 2번<b id="c2">0</b></div>
+      <button class="refresh" id="refresh" type="button">새로고침</button>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>QR</th><th>등록순번</th><th>부서</th><th>이름</th><th>주소</th><th>등록시각</th><th><span hidden>삭제</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">이 페이지 링크는 담당자만 보관해 주세요. 링크가 있으면 등록 내용을 볼 수 있습니다.</p>
+  </div>
+  <div class="center" id="state"><h1 id="stTitle">불러오는 중…</h1><p id="stText"></p></div>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = new URLSearchParams(location.search).get("key") || "";
+  var cfg = window.COUPON_CONFIG || {};
+  var sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  var ROWS = [];
+
+  function state(title, text) { $("view").hidden = true; $("state").hidden = false; $("stTitle").textContent = title; $("stText").textContent = text || ""; }
+
+  async function load() {
+    if (!sb) { state("준비 중입니다", "Supabase 연결 정보가 아직 설정되지 않았습니다."); return; }
+    if (!KEY) { state("링크가 올바르지 않습니다", "받으신 관리자 링크를 그대로 열어 주세요."); return; }
+    var res = await sb.rpc("coupon_admin_list", { p_key: KEY });
+    if (res.error) {
+      var m = String(res.error.message || "");
+      if (m.indexOf("FORBIDDEN") >= 0) state("링크가 올바르지 않습니다", "받으신 관리자 링크를 그대로 열어 주세요.");
+      else state("불러오지 못했습니다", "잠시 후 새로고침해 주세요.");
+      return;
+    }
+    ROWS = res.data || [];
+    render();
+  }
+
+  function cell(tr, text, cls) { var td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
+
+  function render() {
+    $("state").hidden = true; $("view").hidden = false; $("dl").hidden = false;
+    $("cAll").textContent = ROWS.length;
+    $("c1").textContent = ROWS.filter(function (r) { return r.qr === 1; }).length;
+    $("c2").textContent = ROWS.filter(function (r) { return r.qr === 2; }).length;
+    var tb = $("rows"); tb.textContent = "";
+    if (!ROWS.length) {
+      var tr0 = document.createElement("tr"); var td0 = cell(tr0, "아직 등록된 내용이 없습니다.", "empty"); td0.colSpan = 7; tb.appendChild(tr0); return;
+    }
+    ROWS.forEach(function (r) {
+      var tr = document.createElement("tr");
+      cell(tr, "QR " + r.qr + "번", "qr"); cell(tr, String(r.seq)); cell(tr, r.department); cell(tr, r.name); cell(tr, r.address); cell(tr, r.registered_at, "time");
+      var td = cell(tr, "", "del"); var b = document.createElement("button"); b.type = "button"; b.textContent = "삭제";
+      b.addEventListener("click", async function () {
+        if (!confirm(r.name + "(QR " + r.qr + "번) 등록을 삭제할까요? 되돌릴 수 없습니다.")) return;
+        b.disabled = true;
+        var res = await sb.rpc("coupon_admin_delete", { p_key: KEY, p_id: r.id });
+        if (res.error) { alert("삭제하지 못했습니다."); b.disabled = false; return; }
+        load();
+      });
+      td.appendChild(b); tb.appendChild(tr);
+    });
+  }
+
+  /* ---------- 엑셀(.xlsx) 만들기: 외부 라이브러리 없이 ---------- */
+  var enc = new TextEncoder();
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xffffffff; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function zip(files) {
+    var parts = [], central = [], off = 0;
+    files.forEach(function (f) {
+      var nb = enc.encode(f[0]), data = enc.encode(f[1]), crc = crc32(data);
+      var lh = new Uint8Array(30 + nb.length), v = new DataView(lh.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(12, 0x21, true);
+      v.setUint32(14, crc, true); v.setUint32(18, data.length, true); v.setUint32(22, data.length, true); v.setUint16(26, nb.length, true); lh.set(nb, 30);
+      parts.push(lh, data);
+      var ch = new Uint8Array(46 + nb.length), w = new DataView(ch.buffer);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(14, 0x21, true);
+      w.setUint32(16, crc, true); w.setUint32(20, data.length, true); w.setUint32(24, data.length, true); w.setUint16(28, nb.length, true); w.setUint32(42, off, true); ch.set(nb, 46);
+      central.push(ch); off += lh.length + data.length;
+    });
+    var cd = central.reduce(function (s, c) { return s + c.length; }, 0);
+    var end = new Uint8Array(22), e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cd, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(central, [end]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  function esc(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function col(i) { var n = i + 1, s = ""; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function xlsx(rows, widths) {
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = "http://schemas.openxmlformats.org";
+    var sd = rows.map(function (r, ri) {
+      return '<row r="' + (ri + 1) + '">' + r.map(function (v, ci) {
+        var ref = col(ci) + (ri + 1), s = ri === 0 ? ' s="1"' : "";
+        if (typeof v === "number") return '<c r="' + ref + '"' + s + "><v>" + v + "</v></c>";
+        return '<c r="' + ref + '" t="inlineStr"' + s + '><is><t xml:space="preserve">' + esc(v) + "</t></is></c>";
+      }).join("") + "</row>";
+    }).join("");
+    var cols = "<cols>" + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + "</cols>";
+    var sheet = X + '<worksheet xmlns="' + NS + '/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + "<sheetData>" + sd + "</sheetData></worksheet>";
+    var styles = X + '<styleSheet xmlns="' + NS + '/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6E1E8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var wb = X + '<workbook xmlns="' + NS + '/spreadsheetml/2006/main" xmlns:r="' + NS + '/officeDocument/2006/relationships"><sheets><sheet name="등록현황" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    var wbr = X + '<Relationships xmlns="' + NS + '/package/2006/relationships"><Relationship Id="rId1" Type="' + NS + '/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + NS + '/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    var rels = X + '<Relationships xmlns="' + NS + '/package/2006/relationships"><Relationship Id="rId1" Type="' + NS + '/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    var types = X + '<Types xmlns="' + NS + '/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+    return zip([["[Content_Types].xml", types], ["_rels/.rels", rels], ["xl/workbook.xml", wb], ["xl/_rels/workbook.xml.rels", wbr], ["xl/styles.xml", styles], ["xl/worksheets/sheet1.xml", sheet]]);
+  }
+  window.__buildXlsx = xlsx;
+
+  $("dl").addEventListener("click", function () {
+    var table = [["QR", "등록순번", "부서", "이름", "주소", "등록시각"]].concat(ROWS.map(function (r) {
+      return ["QR " + r.qr + "번", r.seq, r.department, r.name, r.address, r.registered_at];
+    }));
+    var blob = xlsx(table, [10, 10, 22, 12, 60, 18]);
+    var d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "LG전자레인지_쿠폰_등록현황_" + d + ".xlsx";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $("refresh").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
