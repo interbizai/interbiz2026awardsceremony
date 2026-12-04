@@ -64,7 +64,6 @@
     <div class="center" id="done" hidden>
       <div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h1 id="doneTitle">등록이 완료되었습니다</h1>
-      <div class="badge" id="doneBadge"></div>
       <p id="doneText">창을 닫으셔도 됩니다.</p>
     </div>
 
@@ -95,7 +94,7 @@
   if (new Date() > DEADLINE) { block("등록이 마감되었습니다", "등록 기간은 2026년 12월 13일(일)까지였습니다."); return; }
   if (!sb) { block("등록 준비 중입니다", "잠시 후 다시 QR을 스캔해 주세요."); return; }
 
-  $("title").textContent = "[LG 전자레인지 쿠폰 QR " + QR + "번 등록]";
+  $("title").textContent = "[LG 전자레인지 쿠폰 등록]";
   $("form").hidden = false;
 
   [["dept", "fDept"], ["name", "fName"], ["addr", "fAddr"]].forEach(function (x) {
@@ -118,7 +117,6 @@
       if (res.error) throw res.error;
       var r = res.data;
       $("form").hidden = true;
-      $("doneBadge").textContent = "QR " + r.qr + "번 · " + r.seq + "번째 등록";
       if (r.already) {
         $("doneTitle").textContent = "이미 등록되어 있어요";
         $("doneText").textContent = "같은 부서·이름으로 이미 등록된 내용이 있어요.";
