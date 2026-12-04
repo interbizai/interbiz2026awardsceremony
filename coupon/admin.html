@@ -75,13 +75,10 @@
     <section id="pGift" role="tabpanel" hidden>
       <div class="stats">
         <div class="stat">등록<b id="gAll">0</b> / 30</div>
-        <div class="stat">스타벅스<b id="gS">0</b></div>
-        <div class="stat">배달의민족<b id="gB">0</b></div>
-        <div class="stat">올리브영<b id="gO">0</b></div>
         <button class="refresh" type="button">새로고침</button>
       </div>
       <div class="wrap"><table>
-        <thead><tr><th>쿠폰</th><th>부서</th><th>이름</th><th>휴대폰</th><th>선택 쿠폰</th><th>등록시각</th><th><span hidden>삭제</span></th></tr></thead>
+        <thead><tr><th>쿠폰</th><th>부서</th><th>이름</th><th>휴대폰</th><th>등록시각</th><th><span hidden>삭제</span></th></tr></thead>
         <tbody id="gRows"></tbody>
       </table></div>
       <p class="left" id="gLeft"></p>
@@ -149,13 +146,12 @@
       delBtn(tr, r.name + "(전자레인지 QR " + r.qr + "번)", "coupon_admin_delete", r.id); tb.appendChild(tr);
     });
 
-    var count = function (b) { return GIFT.filter(function (r) { return r.brand === b; }).length; };
-    $("gAll").textContent = GIFT.length; $("gS").textContent = count("스타벅스"); $("gB").textContent = count("배달의민족"); $("gO").textContent = count("올리브영");
+    $("gAll").textContent = GIFT.length;
     var gb = $("gRows"); gb.textContent = "";
     if (!GIFT.length) emptyRow(gb, "아직 등록된 내용이 없습니다.");
     GIFT.forEach(function (r) {
       var tr = document.createElement("tr");
-      cell(tr, "No." + pad(r.no), "key"); cell(tr, r.department); cell(tr, r.name); cell(tr, phone(r.phone), "nowrap"); cell(tr, r.brand, "nowrap"); cell(tr, r.registered_at, "time");
+      cell(tr, "No." + pad(r.no), "key"); cell(tr, r.department); cell(tr, r.name); cell(tr, phone(r.phone), "nowrap"); cell(tr, r.registered_at, "time");
       delBtn(tr, r.name + "(만원 쿠폰 No." + pad(r.no) + ")", "gift_admin_delete", r.id); gb.appendChild(tr);
     });
     var done = {}; GIFT.forEach(function (r) { done[r.no] = 1; });
@@ -227,11 +223,11 @@
     var mw = [["QR", "등록순번", "부서", "이름", "주소", "등록시각"]].concat(MW.map(function (r) {
       return ["QR " + r.qr + "번", r.seq, r.department, r.name, r.address, r.registered_at];
     }));
-    var gift = [["쿠폰번호", "부서", "이름", "휴대폰", "선택 쿠폰", "등록시각"]].concat(GIFT.map(function (r) {
-      return ["No." + pad(r.no), r.department, r.name, phone(r.phone), r.brand, r.registered_at];
+    var gift = [["쿠폰번호", "부서", "이름", "휴대폰", "등록시각"]].concat(GIFT.map(function (r) {
+      return ["No." + pad(r.no), r.department, r.name, phone(r.phone), r.registered_at];
     }));
     var blob = xlsx([
-      { name: "만원 모바일쿠폰", rows: gift, widths: [11, 22, 12, 16, 14, 18] },
+      { name: "만원 모바일쿠폰", rows: gift, widths: [11, 22, 12, 16, 18] },
       { name: "전자레인지", rows: mw, widths: [10, 10, 22, 12, 60, 18] }
     ]);
     var d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");

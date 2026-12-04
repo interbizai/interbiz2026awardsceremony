@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>만원 모바일쿠폰 등록</title>
-<meta name="description" content="쿠폰 QR로 부서·이름·휴대폰 번호를 입력하고 원하는 모바일쿠폰을 선택해 주세요. 등록 마감 12월 13일(일)">
+<meta name="description" content="쿠폰 QR로 부서·이름·휴대폰 번호를 입력해 주세요. 등록 마감 12월 13일(일)">
 <meta name="theme-color" content="#0F7A47">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -63,15 +63,6 @@
         <label id="fDept"><span class="lbl">부서</span><input type="text" id="dept" maxlength="50" placeholder="부서를 입력해 주세요" autocomplete="organization-title"><div class="err">부서를 입력해 주세요.</div></label>
         <label id="fName"><span class="lbl">이름</span><input type="text" id="name" maxlength="30" placeholder="이름을 입력해 주세요" autocomplete="name"><div class="err">이름을 입력해 주세요.</div></label>
         <label id="fPhone"><span class="lbl">휴대폰 번호<em>모바일쿠폰 받을 번호</em></span><input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"><div class="err">휴대폰 번호를 정확히 입력해 주세요.</div></label>
-        <div id="fBrand" role="radiogroup" aria-labelledby="brandLbl">
-          <span class="lbl" id="brandLbl">받고 싶은 쿠폰<em>필수 · 1개 선택</em></span>
-          <div class="brands">
-            <label class="brand"><input type="radio" name="brand" value="스타벅스">스타벅스<small>1만원권</small></label>
-            <label class="brand"><input type="radio" name="brand" value="배달의민족">배달의민족<small>1만원권</small></label>
-            <label class="brand"><input type="radio" name="brand" value="올리브영">올리브영<small>1만원권</small></label>
-          </div>
-          <div class="err">받고 싶은 쿠폰을 하나 선택해 주세요.</div>
-        </div>
       </div>
       <button type="submit" class="submit" id="btn">입력 완료</button>
       <div class="msg" id="msg"></div>
@@ -135,28 +126,23 @@
   $("phone").addEventListener("input", function (e) { e.target.value = fmtPhone(e.target.value); $("fPhone").classList.remove("invalid"); });
   $("dept").addEventListener("input", function () { $("fDept").classList.remove("invalid"); });
   $("name").addEventListener("input", function () { $("fName").classList.remove("invalid"); });
-  Array.prototype.forEach.call(document.querySelectorAll("input[name=brand]"), function (r) {
-    r.addEventListener("change", function () { $("fBrand").classList.remove("invalid"); });
-  });
   function msg(t) { $("msg").textContent = t || ""; $("msg").classList.toggle("on", !!t); }
 
   $("form").addEventListener("submit", async function (e) {
     e.preventDefault(); msg("");
     var d = $("dept").value.trim(), n = $("name").value.trim(), ph = $("phone").value.replace(/\D/g, "");
-    var picked = document.querySelector("input[name=brand]:checked");
     var ok = true;
     if (!d) { $("fDept").classList.add("invalid"); ok = false; }
     if (!n) { $("fName").classList.add("invalid"); ok = false; }
     if (!/^01[016789]\d{7,8}$/.test(ph)) { $("fPhone").classList.add("invalid"); ok = false; }
-    if (!picked) { $("fBrand").classList.add("invalid"); ok = false; }
     if (!ok) return;
     var btn = $("btn"); btn.disabled = true; btn.textContent = "등록 중…";
     try {
-      var res = await sb.rpc("gift_register", { p_code: CODE, p_department: d, p_name: n, p_phone: ph, p_brand: picked.value });
+      var res = await sb.rpc("gift_register", { p_code: CODE, p_department: d, p_name: n, p_phone: ph, p_brand: "" });
       if (res.error) throw res.error;
       if (res.data.already) { used(); return; }
       $("form").hidden = true;
-      $("doneBadge").textContent = "No." + pad(res.data.no) + " · " + res.data.brand + " 선택";
+      $("doneBadge").textContent = "No." + pad(res.data.no) + " · 등록 완료";
       $("done").hidden = false;
     } catch (err) {
       var m = String((err && (err.message || err.details)) || "");
