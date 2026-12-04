@@ -71,8 +71,7 @@
 
     <div class="center" id="done" hidden>
       <div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h1>등록이 완료되었습니다</h1>
-      <div class="badge" id="doneBadge"></div>
+      <h1>등록이 되었습니다</h1>
       <p>입력하신 휴대폰 번호로 모바일쿠폰을 보내 드립니다.<br>창을 닫으셔도 됩니다.</p>
     </div>
 
@@ -101,7 +100,7 @@
     $("loading").hidden = true; $("form").hidden = true;
     $("blockedTitle").textContent = title; $("blockedText").textContent = text; $("blocked").hidden = false;
   }
-  function used() { block("이미 등록된 쿠폰입니다", "쿠폰 한 장당 한 번만 등록할 수 있어요." + (NO ? " (No." + pad(NO) + ")" : "")); }
+  function used() { block("이미 등록된 쿠폰입니다", "쿠폰 한 장당 한 번만 등록할 수 있어요."); }
 
   function fmtPhone(v) {
     var d = v.replace(/\D/g, "").slice(0, 11);
@@ -119,7 +118,7 @@
     if (!res.data || !res.data.ok) { block("QR을 확인할 수 없어요", "받으신 쿠폰의 QR 코드를 다시 스캔해 주세요."); return; }
     NO = res.data.no;
     if (res.data.registered) { used(); return; }
-    $("title").textContent = "[만원 모바일쿠폰 No." + pad(NO) + " 등록]";
+    $("title").textContent = "[만원 모바일쿠폰 등록]";
     $("loading").hidden = true; $("form").hidden = false;
   }
 
@@ -142,7 +141,6 @@
       if (res.error) throw res.error;
       if (res.data.already) { used(); return; }
       $("form").hidden = true;
-      $("doneBadge").textContent = "No." + pad(res.data.no) + " · 등록 완료";
       $("done").hidden = false;
     } catch (err) {
       var m = String((err && (err.message || err.details)) || "");
